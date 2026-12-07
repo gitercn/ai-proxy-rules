@@ -26,11 +26,17 @@ Shadowrocket/           # generated
   openai.conf           # OpenAI only
   claude.conf           # Claude only
   apple-intelligence.conf  # Apple Intelligence only (not in ai-proxy)
-scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/
+Singbox/                # generated, sing-box source-format rule sets
+  ai-proxy.json         # OpenAI + Claude
+  openai.json           # OpenAI only
+  claude.json           # Claude only
+  apple-intelligence.json  # Apple Intelligence only (not in ai-proxy)
+scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
+scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs (local, git-ignored)
 docs/                   # this website (VitePress)
 ```
 
-`rules/*.list` are RULE-SET files for Shadowrocket, Surge, Loon and Stash. `Clash/*.yaml` are `behavior: classical` rule-provider files. `Shadowrocket/*.conf` are standalone configs.
+`rules/*.list` are RULE-SET files for Shadowrocket, Surge, Loon and Stash. `Clash/*.yaml` are `behavior: classical` rule-provider files. `Shadowrocket/*.conf` are standalone configs. `Singbox/*.json` are sing-box source-format rule sets — see [sing-box](./singbox).
 
 ## Scope
 

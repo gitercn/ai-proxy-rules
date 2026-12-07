@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "openai.com",
+        "chatgpt.com",
+        "oaistatic.com",
+        "oaiusercontent.com",
+        "sora.com",
+        "openai.com.cdn.cloudflare.net",
+        "openaiapi-site.azureedge.net",
+        "openaicom.imgix.net",
+        "livekit.cloud",
+        "anthropic.com",
+        "claude.ai",
+        "claude.com",
+        "claudeusercontent.com",
+        "claudemcpcontent.com",
+        "claudemcpclient.com",
+        "clau.de",
+        "claude.dev",
+        "claude.app",
+        "claude.new",
+        "claude.site",
+        "claudepages.dev",
+        "claudestudio.com",
+        "antspace.dev",
+        "anthropic.team",
+        "ant.dev",
+        "challenges.cloudflare.com",
+        "hcaptcha.com",
+        "arkoselabs.com",
+        "sift.com",
+        "withpersona.com",
+        "statsigapi.net",
+        "statsig.com",
+        "datadoghq.com",
+        "datadoghq.eu",
+        "honeycomb.io",
+        "posthog.com",
+        "amplitude.com",
+        "launchdarkly.com",
+        "segment.io",
+        "segment.com",
+        "intercom.io",
+        "intercomcdn.com"
+      ]
+    },
+    {
+      "domain": [
+        "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+        "production-openaicom-storage.azureedge.net",
+        "openaicomproductionae4b.blob.core.windows.net",
+        "cdn.auth0.com",
+        "client-api.arkoselabs.com",
+        "openai-api.arkoselabs.com",
+        "api.anthropic.com",
+        "claude.fedstart.com",
+        "o1158394.ingest.us.sentry.io",
+        "o1158394.ingest.sentry.io",
+        "cdn.usefathom.com",
+        "servd-anthropic-website.b-cdn.net"
+      ]
+    },
+    {
+      "ip_cidr": [
+        "160.79.104.0/21",
+        "2607:6bc0::/32"
+      ]
+    }
+  ]
+}

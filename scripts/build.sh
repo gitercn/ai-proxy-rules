@@ -19,7 +19,7 @@ out_dir=.
 if [[ "${1:-}" == "--check" ]]; then
   out_dir=$(mktemp -d)
   trap 'rm -rf "$out_dir"' EXIT
-  mkdir -p "$out_dir/Clash" "$out_dir/Shadowrocket"
+  mkdir -p "$out_dir/Clash" "$out_dir/Shadowrocket" "$out_dir/Singbox"
 fi
 
 # Rule body of a .list file: everything after the header, i.e. after the
@@ -49,6 +49,43 @@ to_shadowrocket() {
   sed -E \
     -e '/^[A-Z0-9-]+,/ s/$/,PROXY/' \
     -e 's/,no-resolve,PROXY$/,PROXY,no-resolve/'
+}
+
+# sing-box source-format rule set (version 2) from a .list body on stdin.
+# One array per rule field, values in first-appearance order, strict JSON (no
+# comments) so it can be validated with any JSON parser. sing-box matches a
+# rule set when ANY rule inside matches, so grouping by field keeps semantics.
+# `no-resolve` is dropped: sing-box only matches ip_cidr when the destination is
+# already an IP, which is the same behaviour.
+to_singbox() {
+  awk -F',' '
+    /^[A-Z0-9-]+,/ {
+      t = $1; v = $2
+      if (t == "DOMAIN")              f = "domain"
+      else if (t == "DOMAIN-SUFFIX")  f = "domain_suffix"
+      else if (t == "DOMAIN-KEYWORD") f = "domain_keyword"
+      else if (t == "DOMAIN-REGEX")   f = "domain_regex"
+      else if (t == "IP-CIDR")        f = "ip_cidr"
+      else if (t == "IP-CIDR6")       f = "ip_cidr"
+      else next
+      if (!(f in seen)) { seen[f] = 1; order[++n] = f }
+      # Do not read vals[f] before the `in` test: in awk, touching an array
+      # element creates it, which would make the first append emit a leading comma.
+      if (f in vals) vals[f] = vals[f] "," v
+      else vals[f] = v
+    }
+    END {
+      printf "{\n  \"version\": 2,\n  \"rules\": [\n"
+      for (i = 1; i <= n; i++) {
+        f = order[i]
+        printf "    {\n      \"%s\": [\n", f
+        m = split(vals[f], a, ",")
+        for (j = 1; j <= m; j++)
+          printf "        \"%s\"%s\n", a[j], (j < m ? "," : "")
+        printf "      ]\n    }%s\n", (i < n ? "," : "")
+      }
+      printf "  ]\n}\n"
+    }'
 }
 
 # $1 file, $2 title, $3 extra header comment (may be empty), stdin = rule body
@@ -115,10 +152,16 @@ body rules/claude.list | write_shadowrocket claude.conf "Claude only" "Anthropic
 body rules/apple-intelligence.list | write_shadowrocket apple-intelligence.conf "Apple Intelligence only" "Apple Intelligence" "Apple Intelligence"
 combined_body | write_shadowrocket ai-proxy.conf "OpenAI + Claude" "AI" "AI"
 
+body rules/openai.list | to_singbox >"$out_dir/Singbox/openai.json"
+body rules/claude.list | to_singbox >"$out_dir/Singbox/claude.json"
+body rules/apple-intelligence.list | to_singbox >"$out_dir/Singbox/apple-intelligence.json"
+combined_body | to_singbox >"$out_dir/Singbox/ai-proxy.json"
+
 if [[ "$out_dir" != "." ]]; then
   status=0
   for f in Clash/openai.yaml Clash/claude.yaml Clash/apple-intelligence.yaml Clash/ai-proxy.yaml \
-           Shadowrocket/openai.conf Shadowrocket/claude.conf Shadowrocket/apple-intelligence.conf Shadowrocket/ai-proxy.conf; do
+           Shadowrocket/openai.conf Shadowrocket/claude.conf Shadowrocket/apple-intelligence.conf Shadowrocket/ai-proxy.conf \
+           Singbox/openai.json Singbox/claude.json Singbox/apple-intelligence.json Singbox/ai-proxy.json; do
     if ! diff -u "$f" "$out_dir/$f"; then
       status=1
     fi

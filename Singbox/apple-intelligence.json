@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": [
+        "guzzoni.apple.com",
+        "mask-api.fe.apple-dns.net",
+        "mask-api.icloud.com",
+        "mask-t.apple-dns.net",
+        "mask.apple-dns.net"
+      ]
+    },
+    {
+      "domain_suffix": [
+        "smoot.apple.com",
+        "apple-relay.apple.com",
+        "apple-relay.cloudflare.com",
+        "apple-relay.fastly-edge.com",
+        "apple-relay.mask.apple-dns.net",
+        "cp4.cloudflare.com",
+        "mask-h2.icloud.com",
+        "mask.icloud.com",
+        "gspe1-ssl.ls.apple.com",
+        "ls.apple.com",
+        "gateway.icloud.com",
+        "apps.mzstatic.com",
+        "apple.com",
+        "icloud.com",
+        "icloud-content.com",
+        "apple-cloudkit.com",
+        "apple-dns.net",
+        "cdn-apple.com",
+        "aaplimg.com"
+      ]
+    },
+    {
+      "domain_keyword": [
+        "siri"
+      ]
+    },
+    {
+      "ip_cidr": [
+        "17.0.0.0/8"
+      ]
+    }
+  ]
+}

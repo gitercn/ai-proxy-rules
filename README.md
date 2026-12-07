@@ -1,6 +1,6 @@
 # ai-proxy-rules
 
-Proxy rules for **OpenAI**, **Claude** and **Apple Intelligence**, for Clash (mihomo), Shadowrocket, Surge and Loon.
+Proxy rules for **OpenAI**, **Claude** and **Apple Intelligence**, for Clash (mihomo), Shadowrocket, Surge, Loon, Stash and sing-box.
 
 **Website: <https://ma-wenqian.github.io/ai-proxy-rules/>** — one-tap Shadowrocket install, copy-ready snippets, searchable rule list.
 
@@ -41,14 +41,21 @@ Shadowrocket/           # generated
   openai.conf           # OpenAI only
   claude.conf           # Claude only
   apple-intelligence.conf  # Apple Intelligence only (not in ai-proxy)
-scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/
+Singbox/                # generated, source-format rule sets (version 2)
+  ai-proxy.json         # OpenAI + Claude
+  openai.json           # OpenAI only
+  claude.json           # Claude only
+  apple-intelligence.json  # Apple Intelligence only (not in ai-proxy)
+scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
+scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs (local, git-ignored)
 docs/                   # website (VitePress), published to GitHub Pages
 ```
 
 `rules/*.list` are RULE-SET files for Shadowrocket, Surge, Loon and Stash.
 `Clash/*.yaml` are `behavior: classical` rule-provider files (a `payload:` list)
 meant to be merged into your existing config. `Shadowrocket/*.conf` are
-standalone configs — see below.
+standalone configs — see below. `Singbox/*.json` are sing-box source-format
+rule sets — see [docs/guide/singbox.md](docs/guide/singbox.md).
 
 ## Shadowrocket / Surge / Loon — RULE-SET
 
@@ -178,6 +185,45 @@ Three things to watch:
   actually exists in your `proxy-groups`, or the config will fail to load.
 - `format: yaml` is a mihomo field; drop that line on older Clash Premium.
 
+## sing-box
+
+`Singbox/*.json` are sing-box source-format rule sets (version 2, needs sing-box
+1.10+). Same rules as the other formats, generated from the same `rules/*.list`.
+
+```json
+{
+  "route": {
+    "rule_set": [
+      {
+        "tag": "ai-proxy",
+        "type": "remote",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/Singbox/ai-proxy.json",
+        "download_detour": "proxy",
+        "update_interval": "1d"
+      }
+    ],
+    "rules": [
+      { "rule_set": ["ai-proxy"], "outbound": "proxy" }
+    ],
+    "final": "direct"
+  }
+}
+```
+
+`download_detour` matters — without it the rule set is fetched over the direct
+connection, which usually fails where `raw.githubusercontent.com` is blocked.
+
+Need the binary `.srs` form instead? Compile it locally; the binaries are
+deliberately not committed:
+
+```bash
+bash scripts/build-srs.sh     # -> Singbox/dist/*.srs
+```
+
+Full guide, including the `.srs` wiring and the version/order caveats:
+[docs/guide/singbox.md](docs/guide/singbox.md).
+
 ## Notes for developers
 
 **Rules only apply to traffic that actually goes through the proxy client.**
@@ -291,13 +337,21 @@ Shadowrocket/           # 脚本生成
   openai.conf           # 仅 OpenAI
   claude.conf           # 仅 Claude
   apple-intelligence.conf  # 仅 Apple Intelligence（不在 ai-proxy 里）
-scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/
+Singbox/                # 脚本生成，source 格式规则集（version 2）
+  ai-proxy.json         # OpenAI + Claude 合集
+  openai.json           # 仅 OpenAI
+  claude.json           # 仅 Claude
+  apple-intelligence.json  # 仅 Apple Intelligence（不在 ai-proxy 里）
+scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
+scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs（本地编译，不进版本库）
 docs/                   # 网站（VitePress），发布到 GitHub Pages
 ```
 
 `rules/*.list` 是 Shadowrocket、Surge、Loon、Stash 通用的 RULE-SET 文件；
 `Clash/*.yaml` 是 `behavior: classical` 的 rule-provider 文件（`payload:` 列表），
-合并进你现有的配置使用；`Shadowrocket/*.conf` 是独立配置，见下文。
+合并进你现有的配置使用；`Shadowrocket/*.conf` 是独立配置，见下文；
+`Singbox/*.json` 是 sing-box 的 source 格式规则集，见
+[docs/zh/guide/singbox.md](docs/zh/guide/singbox.md)。
 
 ## Shadowrocket / Surge / Loon —— RULE-SET
 
@@ -417,6 +471,44 @@ rules:
 - 策略组名（上面的 `AI` / `OpenAI` / `Claude`）必须是 `proxy-groups` 里真实存在的名字，
   写错会导致配置加载失败。
 - `format: yaml` 是 mihomo 的字段，老版本 Clash Premium 删掉该行即可。
+
+## sing-box
+
+`Singbox/*.json` 是 sing-box 的 source 格式规则集（version 2，需 sing-box 1.10+），
+与其他格式规则完全一致，同样由 `rules/*.list` 生成。
+
+```json
+{
+  "route": {
+    "rule_set": [
+      {
+        "tag": "ai-proxy",
+        "type": "remote",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/Singbox/ai-proxy.json",
+        "download_detour": "proxy",
+        "update_interval": "1d"
+      }
+    ],
+    "rules": [
+      { "rule_set": ["ai-proxy"], "outbound": "proxy" }
+    ],
+    "final": "direct"
+  }
+}
+```
+
+`download_detour` 很关键——不写的话规则集会走直连下载，在 `raw.githubusercontent.com`
+被墙的环境下基本拉不下来。
+
+需要二进制的 `.srs` 形态就本地编译，产物刻意不进版本库：
+
+```bash
+bash scripts/build-srs.sh     # -> Singbox/dist/*.srs
+```
+
+`.srs` 的接入写法、版本与顺序注意事项见
+[docs/zh/guide/singbox.md](docs/zh/guide/singbox.md)。
 
 ## 开发者须知
 

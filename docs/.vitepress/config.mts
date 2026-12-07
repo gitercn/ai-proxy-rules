@@ -11,6 +11,7 @@ const enSidebar = [
       { text: 'Shadowrocket standalone config', link: '/guide/shadowrocket' },
       { text: 'Clash / mihomo', link: '/guide/clash' },
       { text: 'Clash Verge full config', link: '/guide/clash-verge' },
+      { text: 'sing-box', link: '/guide/singbox' },
     ],
   },
   {
@@ -31,6 +32,7 @@ const zhSidebar = [
       { text: 'Shadowrocket 独立配置', link: '/zh/guide/shadowrocket' },
       { text: 'Clash / mihomo', link: '/zh/guide/clash' },
       { text: 'Clash Verge 完整配置', link: '/zh/guide/clash-verge' },
+      { text: 'sing-box', link: '/zh/guide/singbox' },
     ],
   },
   {

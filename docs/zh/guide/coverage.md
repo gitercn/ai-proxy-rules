@@ -26,11 +26,17 @@ Shadowrocket/           # 脚本生成
   openai.conf           # 仅 OpenAI
   claude.conf           # 仅 Claude
   apple-intelligence.conf  # 仅 Apple Intelligence（不在 ai-proxy 里）
-scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/
+Singbox/                # 脚本生成，sing-box source 格式规则集
+  ai-proxy.json         # OpenAI + Claude 合集
+  openai.json           # 仅 OpenAI
+  claude.json           # 仅 Claude
+  apple-intelligence.json  # 仅 Apple Intelligence（不在 ai-proxy 里）
+scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
+scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs（本地编译，不进版本库）
 docs/                   # 这个网站（VitePress）
 ```
 
-`rules/*.list` 是 Shadowrocket、Surge、Loon、Stash 通用的 RULE-SET 文件；`Clash/*.yaml` 是 `behavior: classical` 的 rule-provider 文件；`Shadowrocket/*.conf` 是独立配置。
+`rules/*.list` 是 Shadowrocket、Surge、Loon、Stash 通用的 RULE-SET 文件；`Clash/*.yaml` 是 `behavior: classical` 的 rule-provider 文件；`Shadowrocket/*.conf` 是独立配置；`Singbox/*.json` 是 sing-box 的 source 格式规则集，见 [sing-box](./singbox)。
 
 ## 维护范围
 

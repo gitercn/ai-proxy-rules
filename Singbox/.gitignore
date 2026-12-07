@@ -1,0 +1,4 @@
+# Compiled binary rule sets are built locally, not committed.
+# 编译产物 .srs 本地生成，不进版本库。
+#   bash scripts/build-srs.sh
+dist/

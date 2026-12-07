@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url'
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..')
 const root = join(docs, '..')
 
-for (const dir of ['rules', 'Clash', 'Shadowrocket']) {
+for (const dir of ['rules', 'Clash', 'Shadowrocket', 'Singbox']) {
   const dest = join(docs, 'public', dir)
   rmSync(dest, { recursive: true, force: true })
   cpSync(join(root, dir), dest, { recursive: true })
 }
-console.log('  copied rules/ Clash/ Shadowrocket/ -> docs/public/')
+console.log('  copied rules/ Clash/ Shadowrocket/ Singbox/ -> docs/public/')
