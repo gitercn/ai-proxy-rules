@@ -125,6 +125,8 @@ if [[ "$out_dir" != "." ]]; then
   done
   if [[ $status -ne 0 ]]; then
     echo "Generated files are out of date — run: bash scripts/build.sh" >&2
+  else
+    echo "OK: generated files match rules/*.list"
   fi
   exit $status
 fi

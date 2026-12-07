@@ -16,7 +16,7 @@ you don't have to turn on global mode just to reach `api.anthropic.com`.
 | Service | What's included |
 | --- | --- |
 | **OpenAI** | ChatGPT web & desktop, `api.openai.com`, platform console, Sora, login + Arkose CAPTCHA, advanced voice (LiveKit) |
-| **Anthropic** | Claude web app, `api.anthropic.com` (Claude Code / SDKs), console, Artifacts / MCP Apps sandboxes, file uploads, `clau.de` short links, `claude.dev`, Anthropic IP blocks (AS399358) |
+| **Anthropic** | Claude web app, `api.anthropic.com` (Claude Code / SDKs), console, Artifacts / MCP Apps sandboxes, file uploads, `clau.de` short links, `claude.dev`, official sub-sites (`claude.app` / `claude.new` / `claude.site` / `claudepages.dev` / `claudestudio.com` / `antspace.dev`), Anthropic IP blocks (AS399358). Optional sections add login CAPTCHA and telemetry — shared services, each section is deletable |
 | **Apple Intelligence** | Siri / Apple Intelligence backend (`guzzoni.apple.com`, `smoot.apple.com`, `siri` keyword), Private Relay (`mask*`, `apple-relay`), location (`ls.apple.com`), iCloud gateway, App Store assets. Needs a node in a supported region (e.g. US). Standalone — not part of `ai-proxy` |
 
 Every entry is commented with what it's for — see [rules/claude.list](rules/claude.list),
@@ -266,7 +266,7 @@ you live.
 | 服务 | 包含内容 |
 | --- | --- |
 | **OpenAI** | ChatGPT 网页与桌面端、`api.openai.com`、platform 控制台、Sora、登录与 Arkose 人机验证、高级语音（LiveKit） |
-| **Anthropic** | Claude 网页端、`api.anthropic.com`（Claude Code / SDK）、console 控制台、Artifacts / MCP Apps 沙箱、文件上传、`clau.de` 短链、`claude.dev`、Anthropic 自有 IP 段（AS399358） |
+| **Anthropic** | Claude 网页端、`api.anthropic.com`（Claude Code / SDK）、console 控制台、Artifacts / MCP Apps 沙箱、文件上传、`clau.de` 短链、`claude.dev`、官方二级站点（`claude.app` / `claude.new` / `claude.site` / `claudepages.dev` / `claudestudio.com` / `antspace.dev`）、Anthropic 自有 IP 段（AS399358）。另有可选的登录验证码与埋点上报分段，均为共享服务，可整段删除 |
 | **Apple Intelligence** | Siri / Apple Intelligence 后端（`guzzoni.apple.com`、`smoot.apple.com`、`siri` 关键字）、Private Relay（`mask*`、`apple-relay`）、定位（`ls.apple.com`）、iCloud 网关、App Store 资源。需要走支持地区（如美国）的节点；独立规则集，不包含在 `ai-proxy` 里 |
 
 每条规则都带用途注释，域名清单见 [rules/claude.list](rules/claude.list)、

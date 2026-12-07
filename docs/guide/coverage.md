@@ -3,7 +3,7 @@
 | Service | What's included |
 | --- | --- |
 | **OpenAI** | ChatGPT web & desktop, `api.openai.com`, platform console, Sora, login + Arkose CAPTCHA, advanced voice (LiveKit) |
-| **Anthropic** | Claude web app, `api.anthropic.com` (Claude Code / SDKs), console, Artifacts / MCP Apps sandboxes, file uploads, `clau.de` short links, `claude.dev`, Anthropic IP blocks (AS399358) |
+| **Anthropic** | Claude web app, `api.anthropic.com` (Claude Code / SDKs), console, Artifacts / MCP Apps sandboxes, file uploads, `clau.de` short links, `claude.dev`, official sub-sites (`claude.app` / `claude.new` / `claude.site` / `claudepages.dev` / `claudestudio.com` / `antspace.dev`), Anthropic IP blocks (AS399358). Optional sections cover login CAPTCHA (Cloudflare Turnstile, hCaptcha, Arkose, Sift, Persona) and telemetry (Statsig, Sentry, Datadog, Segment, Intercom…) — shared services, each section is deletable |
 | **Apple Intelligence** | Siri / Apple Intelligence backend (`guzzoni.apple.com`, `smoot.apple.com`, `siri` keyword), Private Relay (`mask*`, `apple-relay`), location (`ls.apple.com`), iCloud gateway, App Store assets. Needs a node in a supported region (e.g. US). Standalone — not part of `ai-proxy` |
 
 Every entry is commented with what it's for — see [rules/claude.list](https://github.com/ma-wenqian/ai-proxy-rules/blob/main/rules/claude.list), [rules/openai.list](https://github.com/ma-wenqian/ai-proxy-rules/blob/main/rules/openai.list) and [rules/apple-intelligence.list](https://github.com/ma-wenqian/ai-proxy-rules/blob/main/rules/apple-intelligence.list), or search them on the [home page](/#rules).
