@@ -80,6 +80,7 @@ payload:
   - DOMAIN-SUFFIX,claude.app
   - DOMAIN-SUFFIX,claude.new
   - DOMAIN-SUFFIX,claude.site
+  - DOMAIN-SUFFIX,claudeacademy.com
   - DOMAIN-SUFFIX,claudepages.dev
   - DOMAIN-SUFFIX,claudestudio.com
   - DOMAIN-SUFFIX,antspace.dev
@@ -92,6 +93,9 @@ payload:
   # 预留：当前公共 DNS 无解析，留着兜底内部域名
   - DOMAIN-SUFFIX,anthropic.team
   - DOMAIN-SUFFIX,ant.dev
+  # Reported by a user, no DNS record at the moment — kept as a placeholder
+  # 用户反馈加入，当前无解析，先作为占位保留
+  - DOMAIN-SUFFIX,chatbotclaude.com
 
   # === 3. Anthropic's own IP blocks (ARIN, AS399358) ===
   # Catches clients that skip the domain rules (connect by IP, DoH, hard-coded resolvers)
