@@ -1,0 +1,59 @@
+# AI Proxy Rules — Payment / Billing (AI subscription checkout)
+# RULE-SET for Shadowrocket / Surge / Loon / Stash (no policy on each line)
+# This is the source of truth — Clash/ and Shadowrocket/ are generated from it
+# by scripts/build.sh. Edit here, then run the script.
+# 规则源文件：Clash/ 与 Shadowrocket/ 下的文件都由 scripts/build.sh 从这里生成，
+# 改规则只改这里，然后运行脚本。
+# https://github.com/ma-wenqian/ai-proxy-rules
+#
+# OPTIONAL, and deliberately NOT part of ai-proxy. Only add it if a checkout page
+# actually fails without it. Two reasons to think twice:
+#
+#   1. These are shared payment providers. A suffix rule sends EVERY merchant's
+#      checkout through the proxy, not just the AI service you are paying for.
+#   2. Stripe Radar scores the connecting IP. A datacenter proxy IP often makes
+#      fraud checks stricter — more 3-D Secure challenges, occasionally a hard
+#      decline — which is the opposite of what you want.
+#
+# 可选规则，且刻意不并入 ai-proxy。只有当结账页确实打不开时再加。两个顾虑：
+#
+#   1. 这些是通用支付服务商。后缀规则会把你**所有**商户的结账流量都拽进代理，
+#      而不只是你要付费的那个 AI 服务。
+#   2. Stripe Radar 会对接入 IP 做风控评分。数据中心代理 IP 常让风控更严格——
+#      更多 3DS 二次验证，甚至直接拒付，跟你想要的结果正好相反。
+
+# === 1. Stripe ===
+# One suffix covers the whole checkout stack: js (Stripe.js), api, checkout
+# (hosted page), billing, hooks, files, pay, q/r (telemetry) and m (device
+# fingerprinting). Kept as a suffix because Stripe assigns hosts dynamically and
+# a missing one breaks the payment rather than merely slowing it.
+# 一个后缀覆盖整套结账链路：js（Stripe.js）、api、checkout（托管页）、billing、
+# hooks、files、pay、q/r（埋点）以及 m（设备指纹）。用后缀是因为 Stripe 会动态
+# 分配主机名，漏掉一个不是变慢而是直接付不了。
+DOMAIN-SUFFIX,stripe.com
+# Device fingerprinting lives on the .network TLD / 设备指纹在 .network 域上
+DOMAIN-SUFFIX,stripe.network
+
+# === 2. PayPal ===
+DOMAIN-SUFFIX,paypal.com
+# Static assets for the PayPal button / PayPal 按钮的静态资源
+DOMAIN-SUFFIX,paypalobjects.com
+
+# === 3. Google Pay ===
+# Exact host only — do not widen this to google.com
+# 只匹配这个主机，不要放大成 google.com
+DOMAIN,pay.google.com
+
+# Apple Pay needs no entry here: it loads from apple.com, which is already
+# covered by rules/apple-intelligence.list.
+# Apple Pay 无需在这里加：它从 apple.com 加载，rules/apple-intelligence.list
+# 已经覆盖。
+
+# Not covered on purpose / 刻意不覆盖：
+# - The card issuer's 3-D Secure page lives on the bank's own domain, which
+#   cannot be enumerated. If 3DS redirects fail, add that bank's domain yourself.
+#   发卡行的 3DS 页面在银行自己的域名上，无法穷举。如果 3DS 跳转失败，自行添加。
+# - reCAPTCHA / hCaptcha used inside some checkouts are shared Google/Cloudflare
+#   hosts; rules/claude.list already has them under the optional sections.
+#   部分结账流程里的 reCAPTCHA / hCaptcha 是 Google/Cloudflare 的共享主机，
+#   rules/claude.list 的可选段里已经有了。

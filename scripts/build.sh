@@ -159,10 +159,14 @@ body rules/apple-intelligence.list | write_clash apple-intelligence.yaml "Apple 
 body rules/claude.list | write_clash claude.yaml "Anthropic / Claude / Claude Code" ""
 combined_body | write_clash ai-proxy.yaml "OpenAI + Claude" "$COMBINED_NOTE"
 
+# Optional, standalone — never merged into ai-proxy. See rules/ai-payment.list.
+body rules/ai-payment.list | write_clash ai-payment.yaml "Payment / Billing (optional)" ""
+
 body rules/openai.list | write_shadowrocket openai.conf "OpenAI only" "OpenAI" "OpenAI"
 body rules/claude.list | write_shadowrocket claude.conf "Claude only" "Anthropic" "Anthropic"
 body rules/apple-intelligence.list | write_shadowrocket apple-intelligence.conf "Apple Intelligence only" "Apple Intelligence" "Apple Intelligence"
 combined_body | write_shadowrocket ai-proxy.conf "OpenAI + Claude" "AI" "AI"
+body rules/ai-payment.list | write_shadowrocket ai-payment.conf "Payment only" "payment" "支付"
 
 # sing-box: domain-only files first (no ip_cidr), then the ip-only companions.
 # openai.list has no IP-CIDR entries, so it gets no -ip file.
@@ -170,6 +174,7 @@ body rules/openai.list | to_singbox domains >"$out_dir/Singbox/openai.json"
 body rules/claude.list | to_singbox domains >"$out_dir/Singbox/claude.json"
 body rules/apple-intelligence.list | to_singbox domains >"$out_dir/Singbox/apple-intelligence.json"
 combined_body | to_singbox domains >"$out_dir/Singbox/ai-proxy.json"
+body rules/ai-payment.list | to_singbox domains >"$out_dir/Singbox/ai-payment.json"
 
 body rules/claude.list | to_singbox ip >"$out_dir/Singbox/claude-ip.json"
 body rules/apple-intelligence.list | to_singbox ip >"$out_dir/Singbox/apple-intelligence-ip.json"
@@ -177,9 +182,9 @@ combined_body | to_singbox ip >"$out_dir/Singbox/ai-proxy-ip.json"
 
 if [[ "$out_dir" != "." ]]; then
   status=0
-  for f in Clash/openai.yaml Clash/claude.yaml Clash/apple-intelligence.yaml Clash/ai-proxy.yaml \
-           Shadowrocket/openai.conf Shadowrocket/claude.conf Shadowrocket/apple-intelligence.conf Shadowrocket/ai-proxy.conf \
-           Singbox/openai.json Singbox/claude.json Singbox/apple-intelligence.json Singbox/ai-proxy.json \
+  for f in Clash/openai.yaml Clash/claude.yaml Clash/apple-intelligence.yaml Clash/ai-proxy.yaml Clash/ai-payment.yaml \
+           Shadowrocket/openai.conf Shadowrocket/claude.conf Shadowrocket/apple-intelligence.conf Shadowrocket/ai-proxy.conf Shadowrocket/ai-payment.conf \
+           Singbox/openai.json Singbox/claude.json Singbox/apple-intelligence.json Singbox/ai-proxy.json Singbox/ai-payment.json \
            Singbox/claude-ip.json Singbox/apple-intelligence-ip.json Singbox/ai-proxy-ip.json; do
     if ! diff -u "$f" "$out_dir/$f"; then
       status=1

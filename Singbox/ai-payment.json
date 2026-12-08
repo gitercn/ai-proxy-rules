@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "stripe.com",
+        "stripe.network",
+        "paypal.com",
+        "paypalobjects.com"
+      ]
+    },
+    {
+      "domain": [
+        "pay.google.com"
+      ]
+    }
+  ]
+}

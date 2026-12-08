@@ -18,6 +18,7 @@ you don't have to turn on global mode just to reach `api.anthropic.com`.
 | **OpenAI** | ChatGPT web & desktop, `api.openai.com`, platform console, Sora, login + Arkose CAPTCHA, advanced voice (LiveKit) |
 | **Anthropic** | Claude web app, `api.anthropic.com` (Claude Code / SDKs), console, Artifacts / MCP Apps sandboxes, file uploads, `clau.de` short links, `claude.dev`, official sub-sites (`claude.app` / `claude.new` / `claude.site` / `claudepages.dev` / `claudestudio.com` / `antspace.dev`), Anthropic IP blocks (AS399358). Optional sections add login CAPTCHA and telemetry — shared services, each section is deletable |
 | **Apple Intelligence** | Siri / Apple Intelligence backend (`guzzoni.apple.com`, `smoot.apple.com`, `siri` keyword), Private Relay (`mask*`, `apple-relay`), location (`ls.apple.com`), iCloud gateway, App Store assets. Needs a node in a supported region (e.g. US). Standalone — not part of `ai-proxy` |
+| **Payment** (optional) | Stripe (`stripe.com`, `stripe.network`), PayPal (`paypal.com`, `paypalobjects.com`), Google Pay (`pay.google.com`). Standalone — **not** part of `ai-proxy`. Read the caveats in [docs/guide/payment.md](docs/guide/payment.md) before enabling it |
 
 Every entry is commented with what it's for — see [rules/claude.list](rules/claude.list),
 [rules/openai.list](rules/openai.list) and [rules/apple-intelligence.list](rules/apple-intelligence.list).
@@ -29,11 +30,13 @@ rules/                  # source of truth, edited by hand
   openai.list           # also usable directly as a RULE-SET
   claude.list
   apple-intelligence.list
+  ai-payment.list       # optional, standalone (not in ai-proxy)
 Clash/                  # generated, except example-config.yaml and template.yaml
   ai-proxy.yaml         # OpenAI + Claude, one node for both
   openai.yaml           # OpenAI only
   claude.yaml           # Claude only
   apple-intelligence.yaml  # Apple Intelligence only (not in ai-proxy)
+  ai-payment.yaml       # Payment only (optional, not in ai-proxy)
   example-config.yaml   # how to wire it up: rule-providers / proxy-groups / rules
   template.yaml         # full routing (groups + rules, no nodes); guide: docs/guide/clash-verge.md
 Shadowrocket/           # generated
@@ -41,6 +44,7 @@ Shadowrocket/           # generated
   openai.conf           # OpenAI only
   claude.conf           # Claude only
   apple-intelligence.conf  # Apple Intelligence only (not in ai-proxy)
+  ai-payment.conf       # Payment only (optional, not in ai-proxy)
 Singbox/                # generated, source-format rule sets (version 2)
   ai-proxy.json         # OpenAI + Claude, domains only (safe in dns.rules)
   ai-proxy-ip.json      # OpenAI + Claude, ip_cidr only (route.rules only)
@@ -49,6 +53,7 @@ Singbox/                # generated, source-format rule sets (version 2)
   claude-ip.json        # Claude only, ip_cidr only (route.rules only)
   apple-intelligence.json     # Apple Intelligence only, domains only (not in ai-proxy)
   apple-intelligence-ip.json  # Apple Intelligence only, ip_cidr only (not in ai-proxy)
+  ai-payment.json       # Payment only, domains only (optional, not in ai-proxy)
 scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
 scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs (local, git-ignored)
 docs/                   # website (VitePress), published to GitHub Pages
@@ -241,6 +246,24 @@ bash scripts/build-srs.sh     # -> Singbox/dist/*.srs
 Full guide, including DNS rules, `match_response` and the `.srs` wiring:
 [docs/guide/singbox.md](docs/guide/singbox.md).
 
+## Payment (optional)
+
+`rules/ai-payment.list` covers the checkout pages of AI subscriptions — Stripe
+(`stripe.com`, `stripe.network`), PayPal, Google Pay.
+
+It is **standalone and never merged into `ai-proxy`**. Try paying without it
+first: these domains are not blocked in most regions, and a datacenter proxy IP
+often makes Stripe Radar *stricter* — more 3-D Secure challenges, occasionally a
+hard decline. The suffix rules also send every merchant's Stripe checkout
+through the proxy, not just the AI service you are paying for.
+
+```
+RULE-SET,https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/rules/ai-payment.list,PROXY
+```
+
+Put it **after** the AI rule sets and **before** any catch-all. Full caveats:
+[docs/guide/payment.md](docs/guide/payment.md).
+
 ## Notes for developers
 
 **Rules only apply to traffic that actually goes through the proxy client.**
@@ -331,6 +354,7 @@ you live.
 | **OpenAI** | ChatGPT 网页与桌面端、`api.openai.com`、platform 控制台、Sora、登录与 Arkose 人机验证、高级语音（LiveKit） |
 | **Anthropic** | Claude 网页端、`api.anthropic.com`（Claude Code / SDK）、console 控制台、Artifacts / MCP Apps 沙箱、文件上传、`clau.de` 短链、`claude.dev`、官方二级站点（`claude.app` / `claude.new` / `claude.site` / `claudepages.dev` / `claudestudio.com` / `antspace.dev`）、Anthropic 自有 IP 段（AS399358）。另有可选的登录验证码与埋点上报分段，均为共享服务，可整段删除 |
 | **Apple Intelligence** | Siri / Apple Intelligence 后端（`guzzoni.apple.com`、`smoot.apple.com`、`siri` 关键字）、Private Relay（`mask*`、`apple-relay`）、定位（`ls.apple.com`）、iCloud 网关、App Store 资源。需要走支持地区（如美国）的节点；独立规则集，不包含在 `ai-proxy` 里 |
+| **支付**（可选） | Stripe（`stripe.com`、`stripe.network`）、PayPal（`paypal.com`、`paypalobjects.com`）、Google Pay（`pay.google.com`）。独立规则集，**不**包含在 `ai-proxy` 里。启用前请先看 [docs/zh/guide/payment.md](docs/zh/guide/payment.md) 里的风险说明 |
 
 每条规则都带用途注释，域名清单见 [rules/claude.list](rules/claude.list)、
 [rules/openai.list](rules/openai.list) 与 [rules/apple-intelligence.list](rules/apple-intelligence.list)。
@@ -342,11 +366,13 @@ rules/                  # 规则源文件，只手改这里
   openai.list           # 也可直接作为 RULE-SET 使用
   claude.list
   apple-intelligence.list
+  ai-payment.list       # 可选，独立规则集（不并入 ai-proxy）
 Clash/                  # 脚本生成（example-config.yaml、template.yaml 除外）
   ai-proxy.yaml         # OpenAI + Claude 合集，两家共用一个节点时用这个
   openai.yaml           # 仅 OpenAI
   claude.yaml           # 仅 Claude
   apple-intelligence.yaml  # 仅 Apple Intelligence（不在 ai-proxy 里）
+  ai-payment.yaml       # 仅支付（可选，不在 ai-proxy 里）
   example-config.yaml   # 接入示例：rule-providers / proxy-groups / rules
   template.yaml         # 完整分流（分组 + 规则，不含节点）；说明见 docs/zh/guide/clash-verge.md
 Shadowrocket/           # 脚本生成
@@ -354,6 +380,7 @@ Shadowrocket/           # 脚本生成
   openai.conf           # 仅 OpenAI
   claude.conf           # 仅 Claude
   apple-intelligence.conf  # 仅 Apple Intelligence（不在 ai-proxy 里）
+  ai-payment.conf       # 仅支付（可选，不在 ai-proxy 里）
 Singbox/                # 脚本生成，source 格式规则集（version 2）
   ai-proxy.json         # OpenAI + Claude 合集，纯域名（可用于 dns.rules）
   ai-proxy-ip.json      # OpenAI + Claude 合集，纯 ip_cidr（仅路由）
@@ -362,6 +389,7 @@ Singbox/                # 脚本生成，source 格式规则集（version 2）
   claude-ip.json        # 仅 Claude，纯 ip_cidr（仅路由）
   apple-intelligence.json     # 仅 Apple Intelligence，纯域名（不在 ai-proxy 里）
   apple-intelligence-ip.json  # 仅 Apple Intelligence，纯 ip_cidr（不在 ai-proxy 里）
+  ai-payment.json       # 仅支付，纯域名（可选，不在 ai-proxy 里）
 scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
 scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs（本地编译，不进版本库）
 docs/                   # 网站（VitePress），发布到 GitHub Pages
@@ -542,6 +570,23 @@ bash scripts/build-srs.sh     # -> Singbox/dist/*.srs
 
 `.srs` 的接入写法、版本与顺序注意事项见
 [docs/zh/guide/singbox.md](docs/zh/guide/singbox.md)。
+
+## 支付（可选）
+
+`rules/ai-payment.list` 覆盖 AI 订阅的结账页——Stripe（`stripe.com`、`stripe.network`）、
+PayPal、Google Pay。
+
+它是**独立的，永远不会并入 `ai-proxy`**。建议先不加它试着付款：这些域名在多数地区
+并没有被墙，而数据中心代理 IP 常让 Stripe Radar 风控**更严格**——更多 3DS 二次验证，
+甚至直接拒付。另外后缀规则会把你所有商户的 Stripe 结账都送进代理，不只是你要付费的
+那个 AI 服务。
+
+```
+RULE-SET,https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/rules/ai-payment.list,PROXY
+```
+
+放在 AI 规则集**之后**、任何兜底规则**之前**。完整风险说明见
+[docs/zh/guide/payment.md](docs/zh/guide/payment.md)。
 
 ## 开发者须知
 
