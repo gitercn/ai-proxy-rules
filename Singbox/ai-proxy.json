@@ -64,12 +64,6 @@
         "cdn.usefathom.com",
         "servd-anthropic-website.b-cdn.net"
       ]
-    },
-    {
-      "ip_cidr": [
-        "160.79.104.0/21",
-        "2607:6bc0::/32"
-      ]
     }
   ]
 }

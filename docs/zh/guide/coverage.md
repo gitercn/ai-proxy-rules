@@ -27,10 +27,13 @@ Shadowrocket/           # 脚本生成
   claude.conf           # 仅 Claude
   apple-intelligence.conf  # 仅 Apple Intelligence（不在 ai-proxy 里）
 Singbox/                # 脚本生成，sing-box source 格式规则集
-  ai-proxy.json         # OpenAI + Claude 合集
-  openai.json           # 仅 OpenAI
-  claude.json           # 仅 Claude
-  apple-intelligence.json  # 仅 Apple Intelligence（不在 ai-proxy 里）
+  ai-proxy.json         # OpenAI + Claude 合集，纯域名（可用于 dns.rules）
+  ai-proxy-ip.json      # OpenAI + Claude 合集，纯 ip_cidr（仅路由）
+  openai.json           # 仅 OpenAI，纯域名
+  claude.json           # 仅 Claude，纯域名（可用于 dns.rules）
+  claude-ip.json        # 仅 Claude，纯 ip_cidr（仅路由）
+  apple-intelligence.json     # 仅 Apple Intelligence，纯域名（不在 ai-proxy 里）
+  apple-intelligence-ip.json  # 仅 Apple Intelligence，纯 ip_cidr（不在 ai-proxy 里）
 scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
 scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs（本地编译，不进版本库）
 docs/                   # 这个网站（VitePress）

@@ -27,10 +27,13 @@ Shadowrocket/           # generated
   claude.conf           # Claude only
   apple-intelligence.conf  # Apple Intelligence only (not in ai-proxy)
 Singbox/                # generated, sing-box source-format rule sets
-  ai-proxy.json         # OpenAI + Claude
-  openai.json           # OpenAI only
-  claude.json           # Claude only
-  apple-intelligence.json  # Apple Intelligence only (not in ai-proxy)
+  ai-proxy.json         # OpenAI + Claude, domains only (safe in dns.rules)
+  ai-proxy-ip.json      # OpenAI + Claude, ip_cidr only (route.rules only)
+  openai.json           # OpenAI only, domains only
+  claude.json           # Claude only, domains only (safe in dns.rules)
+  claude-ip.json        # Claude only, ip_cidr only (route.rules only)
+  apple-intelligence.json     # Apple Intelligence only, domains only (not in ai-proxy)
+  apple-intelligence-ip.json  # Apple Intelligence only, ip_cidr only (not in ai-proxy)
 scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
 scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs (local, git-ignored)
 docs/                   # this website (VitePress)

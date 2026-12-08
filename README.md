@@ -42,10 +42,13 @@ Shadowrocket/           # generated
   claude.conf           # Claude only
   apple-intelligence.conf  # Apple Intelligence only (not in ai-proxy)
 Singbox/                # generated, source-format rule sets (version 2)
-  ai-proxy.json         # OpenAI + Claude
-  openai.json           # OpenAI only
-  claude.json           # Claude only
-  apple-intelligence.json  # Apple Intelligence only (not in ai-proxy)
+  ai-proxy.json         # OpenAI + Claude, domains only (safe in dns.rules)
+  ai-proxy-ip.json      # OpenAI + Claude, ip_cidr only (route.rules only)
+  openai.json           # OpenAI only, domains only
+  claude.json           # Claude only, domains only (safe in dns.rules)
+  claude-ip.json        # Claude only, ip_cidr only (route.rules only)
+  apple-intelligence.json     # Apple Intelligence only, domains only (not in ai-proxy)
+  apple-intelligence-ip.json  # Apple Intelligence only, ip_cidr only (not in ai-proxy)
 scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
 scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs (local, git-ignored)
 docs/                   # website (VitePress), published to GitHub Pages
@@ -190,6 +193,12 @@ Three things to watch:
 `Singbox/*.json` are sing-box source-format rule sets (version 2, needs sing-box
 1.10+). Same rules as the other formats, generated from the same `rules/*.list`.
 
+Each service is split into a **domain-only** file and an **ip-only** companion
+(`claude.json` + `claude-ip.json`). The domain file carries no `ip_cidr`, so it is
+safe to use in `dns.rules` — where `ip_cidr` is a Legacy Address Filter Field,
+deprecated in 1.14.0 and removed in 1.16.0. Route both in `route.rules` so
+clients that connect by IP are still caught:
+
 ```json
 {
   "route": {
@@ -201,10 +210,18 @@ Three things to watch:
         "url": "https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/Singbox/ai-proxy.json",
         "download_detour": "proxy",
         "update_interval": "1d"
+      },
+      {
+        "tag": "ai-proxy-ip",
+        "type": "remote",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/Singbox/ai-proxy-ip.json",
+        "download_detour": "proxy",
+        "update_interval": "1d"
       }
     ],
     "rules": [
-      { "rule_set": ["ai-proxy"], "outbound": "proxy" }
+      { "rule_set": ["ai-proxy", "ai-proxy-ip"], "outbound": "proxy" }
     ],
     "final": "direct"
   }
@@ -221,7 +238,7 @@ deliberately not committed:
 bash scripts/build-srs.sh     # -> Singbox/dist/*.srs
 ```
 
-Full guide, including the `.srs` wiring and the version/order caveats:
+Full guide, including DNS rules, `match_response` and the `.srs` wiring:
 [docs/guide/singbox.md](docs/guide/singbox.md).
 
 ## Notes for developers
@@ -338,10 +355,13 @@ Shadowrocket/           # 脚本生成
   claude.conf           # 仅 Claude
   apple-intelligence.conf  # 仅 Apple Intelligence（不在 ai-proxy 里）
 Singbox/                # 脚本生成，source 格式规则集（version 2）
-  ai-proxy.json         # OpenAI + Claude 合集
-  openai.json           # 仅 OpenAI
-  claude.json           # 仅 Claude
-  apple-intelligence.json  # 仅 Apple Intelligence（不在 ai-proxy 里）
+  ai-proxy.json         # OpenAI + Claude 合集，纯域名（可用于 dns.rules）
+  ai-proxy-ip.json      # OpenAI + Claude 合集，纯 ip_cidr（仅路由）
+  openai.json           # 仅 OpenAI，纯域名
+  claude.json           # 仅 Claude，纯域名（可用于 dns.rules）
+  claude-ip.json        # 仅 Claude，纯 ip_cidr（仅路由）
+  apple-intelligence.json     # 仅 Apple Intelligence，纯域名（不在 ai-proxy 里）
+  apple-intelligence-ip.json  # 仅 Apple Intelligence，纯 ip_cidr（不在 ai-proxy 里）
 scripts/build.sh        # rules/*.list -> Clash/ + Shadowrocket/ + Singbox/
 scripts/build-srs.sh    # Singbox/*.json -> Singbox/dist/*.srs（本地编译，不进版本库）
 docs/                   # 网站（VitePress），发布到 GitHub Pages
@@ -477,6 +497,11 @@ rules:
 `Singbox/*.json` 是 sing-box 的 source 格式规则集（version 2，需 sing-box 1.10+），
 与其他格式规则完全一致，同样由 `rules/*.list` 生成。
 
+每个服务都拆成**纯域名**和**纯 IP**两个文件（`claude.json` + `claude-ip.json`）。
+域名文件不含 `ip_cidr`，所以可以直接用在 `dns.rules` 里——`ip_cidr` 在 DNS 规则中属于
+Legacy Address Filter Field，1.14.0 弃用、1.16.0 移除。路由规则里两个一起引用，
+这样按 IP 直连的客户端也能兜住：
+
 ```json
 {
   "route": {
@@ -488,10 +513,18 @@ rules:
         "url": "https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/Singbox/ai-proxy.json",
         "download_detour": "proxy",
         "update_interval": "1d"
+      },
+      {
+        "tag": "ai-proxy-ip",
+        "type": "remote",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/main/Singbox/ai-proxy-ip.json",
+        "download_detour": "proxy",
+        "update_interval": "1d"
       }
     ],
     "rules": [
-      { "rule_set": ["ai-proxy"], "outbound": "proxy" }
+      { "rule_set": ["ai-proxy", "ai-proxy-ip"], "outbound": "proxy" }
     ],
     "final": "direct"
   }

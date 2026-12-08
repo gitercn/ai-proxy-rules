@@ -55,10 +55,20 @@ to_shadowrocket() {
 # One array per rule field, values in first-appearance order, strict JSON (no
 # comments) so it can be validated with any JSON parser. sing-box matches a
 # rule set when ANY rule inside matches, so grouping by field keeps semantics.
-# `no-resolve` is dropped: sing-box only matches ip_cidr when the destination is
-# already an IP, which is the same behaviour.
+#
+# $1 = "domains" (everything except ip_cidr) or "ip" (ip_cidr only).
+#
+# Why the split: ip_cidr is a Legacy Address Filter Field in DNS rules —
+# deprecated in sing-box 1.14.0, removed in 1.16.0 — and a rule set that
+# contains *only* ip_cidr items is rejected at startup when it is referenced
+# from dns.rules. The domain-only file has no such field, so it is safe to use
+# in dns.rules and route.rules alike. Route rules are unaffected either way.
+# See docs/guide/singbox.md.
+#
+# `no-resolve` is dropped: sing-box only matches ip_cidr when the destination
+# is already an IP, which is the same behaviour.
 to_singbox() {
-  awk -F',' '
+  awk -F',' -v mode="${1:-domains}" '
     /^[A-Z0-9-]+,/ {
       t = $1; v = $2
       if (t == "DOMAIN")              f = "domain"
@@ -68,6 +78,8 @@ to_singbox() {
       else if (t == "IP-CIDR")        f = "ip_cidr"
       else if (t == "IP-CIDR6")       f = "ip_cidr"
       else next
+      if (mode == "ip" && f != "ip_cidr") next
+      if (mode == "domains" && f == "ip_cidr") next
       if (!(f in seen)) { seen[f] = 1; order[++n] = f }
       # Do not read vals[f] before the `in` test: in awk, touching an array
       # element creates it, which would make the first append emit a leading comma.
@@ -152,16 +164,23 @@ body rules/claude.list | write_shadowrocket claude.conf "Claude only" "Anthropic
 body rules/apple-intelligence.list | write_shadowrocket apple-intelligence.conf "Apple Intelligence only" "Apple Intelligence" "Apple Intelligence"
 combined_body | write_shadowrocket ai-proxy.conf "OpenAI + Claude" "AI" "AI"
 
-body rules/openai.list | to_singbox >"$out_dir/Singbox/openai.json"
-body rules/claude.list | to_singbox >"$out_dir/Singbox/claude.json"
-body rules/apple-intelligence.list | to_singbox >"$out_dir/Singbox/apple-intelligence.json"
-combined_body | to_singbox >"$out_dir/Singbox/ai-proxy.json"
+# sing-box: domain-only files first (no ip_cidr), then the ip-only companions.
+# openai.list has no IP-CIDR entries, so it gets no -ip file.
+body rules/openai.list | to_singbox domains >"$out_dir/Singbox/openai.json"
+body rules/claude.list | to_singbox domains >"$out_dir/Singbox/claude.json"
+body rules/apple-intelligence.list | to_singbox domains >"$out_dir/Singbox/apple-intelligence.json"
+combined_body | to_singbox domains >"$out_dir/Singbox/ai-proxy.json"
+
+body rules/claude.list | to_singbox ip >"$out_dir/Singbox/claude-ip.json"
+body rules/apple-intelligence.list | to_singbox ip >"$out_dir/Singbox/apple-intelligence-ip.json"
+combined_body | to_singbox ip >"$out_dir/Singbox/ai-proxy-ip.json"
 
 if [[ "$out_dir" != "." ]]; then
   status=0
   for f in Clash/openai.yaml Clash/claude.yaml Clash/apple-intelligence.yaml Clash/ai-proxy.yaml \
            Shadowrocket/openai.conf Shadowrocket/claude.conf Shadowrocket/apple-intelligence.conf Shadowrocket/ai-proxy.conf \
-           Singbox/openai.json Singbox/claude.json Singbox/apple-intelligence.json Singbox/ai-proxy.json; do
+           Singbox/openai.json Singbox/claude.json Singbox/apple-intelligence.json Singbox/ai-proxy.json \
+           Singbox/claude-ip.json Singbox/apple-intelligence-ip.json Singbox/ai-proxy-ip.json; do
     if ! diff -u "$f" "$out_dir/$f"; then
       status=1
     fi
